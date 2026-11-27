@@ -35,6 +35,5 @@ jobs:
             test-command: testacc-oos
             region: eu-west-2
             service: oos
-            account: maple
             providers: outscale_oos
         secrets: inherit

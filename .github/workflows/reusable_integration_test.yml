@@ -15,9 +15,6 @@ on:
             providers:
                 required: true
                 type: string
-            account:
-                required: true
-                type: string
 
 permissions:
     contents: read
@@ -27,16 +24,17 @@ jobs:
     integration-test:
         environment: test-${{ inputs.region }}
         runs-on:
-            - authenticated
-            - ${{ inputs.region }}
-            - ${{ inputs.service }}
+            group: iac
+            labels:
+                - authenticated
+                - ${{ inputs.region }}
+                - ${{ inputs.service }}
         steps:
             - name: 🔒🧹 Setup Vault & Frieza
               id: secrets
-              uses: outscale/.github/vault-frieza-clean@2806dfed40e08ccd51bee7edcac524fd02a67f06 # v1.3.0
+              uses: outscale/.github/vault-frieza-clean@cc76c3e03f3c7a83a09914b1ed65b7fea5605fb8 # v1.5.1
               with:
                 vault_role: outscale-terraform-provider-outscale
-                osc_account: ${{ inputs.account }}
                 providers: ${{ inputs.providers }}
                 exclude_resource_types: access_key
                 bypass_deletion_protection: true
