@@ -35,6 +35,5 @@ jobs:
             test-command: testacc-oapi-others
             region: eu-west-2
             service: oapi
-            account: maple
             providers: outscale_oapi,outscale_oos
         secrets: inherit

@@ -41,6 +41,5 @@ jobs:
             test-command: test-integration-oapi-nets
             region: us-east-2
             service: oapi
-            account: pine
             providers: outscale_oapi,outscale_oos
         secrets: inherit

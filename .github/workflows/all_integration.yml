@@ -21,7 +21,6 @@ jobs:
             test-command: test-integration-oapi-nets
             region: us-east-2
             service: oapi
-            account: pine
             providers: outscale_oapi
         secrets: inherit
 
@@ -31,7 +30,6 @@ jobs:
             test-command: test-integration-oapi
             region: eu-west-2
             service: oapi
-            account: maple
             providers: outscale_oapi
         secrets: inherit
 
@@ -41,7 +39,6 @@ jobs:
             test-command: test-integration-oks
             region: eu-west-2
             service: oks
-            account: maple
             providers: outscale_oks
         secrets: inherit
 
@@ -51,6 +48,5 @@ jobs:
             test-command: test-integration-oos
             region: eu-west-2
             service: oos
-            account: maple
             providers: outscale_oos
         secrets: inherit
