@@ -48,6 +48,11 @@ data "outscale_api_access_rule" "data_api_access_rule_3" {
     values = ["192.14.0.0/16"]
   }
 
+  filter {
+    name   = "ca_ids"
+    values = [outscale_ca.ca_for_api_access_rule.ca_id]
+  }
+
   depends_on = [outscale_api_access_rule.api_access_rule_1]
 
 }
@@ -59,6 +64,11 @@ data "outscale_api_access_rule" "data_api_access_rule_4" {
     values = ["test-TF200-2"]
   }
 
+  filter {
+    name   = "ca_ids"
+    values = [outscale_ca.ca_for_api_access_rule.ca_id]
+  }
+
   depends_on = [outscale_api_access_rule.api_access_rule_1]
 }
 
@@ -67,6 +77,11 @@ data "outscale_api_access_rule" "data_api_access_rule_5" {
   filter {
     name   = "descriptions"
     values = ["API Access rules-TF-200"]
+  }
+
+  filter {
+    name   = "ca_ids"
+    values = [outscale_ca.ca_for_api_access_rule.ca_id]
   }
 
   depends_on = [outscale_api_access_rule.api_access_rule_1]
