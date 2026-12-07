@@ -18,8 +18,8 @@ import (
 
 	"github.com/outscale/goutils/sdk/batch"
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/services/oapi/oapihelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
@@ -782,7 +782,7 @@ func ResourceOutscaleVM() *schema.Resource {
 }
 
 func resourceOAPIVMCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	var diags diag.Diagnostics
 
 	vmOpts, bsuMapsTags, err := buildCreateVmsRequest(d)
@@ -954,9 +954,9 @@ func updateBsuTags(ctx context.Context, client *osc.Client, timeout time.Duratio
 
 func resourceOAPIVMRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	var diags diag.Diagnostics
-	vmBatcher := meta.(*client.OutscaleClient).VmBatcher
-	volumeBatcher := meta.(*client.OutscaleClient).VolumeBatcher
-	client := meta.(*client.OutscaleClient).OSC
+	vmBatcher := meta.(*client.Clients).VmBatcher
+	volumeBatcher := meta.(*client.Clients).VolumeBatcher
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	ctxWithTimeout, cancel := context.WithTimeout(ctx, timeout)
@@ -1070,7 +1070,7 @@ func findVolumeIdByDeviceName(d *schema.ResourceData, deviceName string) (string
 }
 
 func resourceOAPIVMUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutUpdate)
 	id := d.Get("vm_id").(string)
@@ -1336,7 +1336,7 @@ func getbsuMapsTags(changeMaps []any) map[string]any {
 }
 
 func resourceOAPIVMDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutDelete)
 	id := d.Id()

@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/outscale/goutils/sdk/batch"
+	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/services/oapi"
 	"github.com/outscale/terraform-provider-outscale/version"
@@ -268,94 +269,88 @@ func Provider() *schema.Provider {
 	}
 }
 
-var UserAgent = "terraform-provider-outscale/" + version.Version
+var userAgent = "terraform-provider-outscale/" + version.Version
 
-func buildOSCConfig(d *schema.ResourceData) client.Config {
-	var config client.Config
+func buildOSCConfig(d *schema.ResourceData) profile.Options {
+	base := profile.Options{
+		Overrides: profile.Fields{
+			AccessKey: d.Get("access_key_id").(string),
+			SecretKey: d.Get("secret_key_id").(string),
+			Endpoints: make(map[profile.OscService]string),
+		},
+	}
 
-	if apiList, ok := d.GetOk("api"); ok {
-		apiSlice, ok := apiList.([]any)
-		if ok && len(apiSlice) > 0 {
-			if api, ok := apiSlice[0].(map[string]any); ok {
-				if v, ok := api["endpoint"].(string); ok {
-					config.APIEndpoint = v
-				}
-				if v, ok := api["region"].(string); ok {
-					config.Region = v
-				}
-				if v, ok := api["x509_cert_path"].(string); ok {
-					config.X509CertPath = v
-				}
-				if v, ok := api["x509_key_path"].(string); ok {
-					config.X509KeyPath = v
-				}
-				if v, ok := api["insecure"].(bool); ok {
-					config.Insecure = v
-				}
-			}
+	if blocks, ok := d.Get("api").([]any); ok && len(blocks) > 0 {
+		if api, ok := blocks[0].(map[string]any); ok {
+			base.Overrides.Endpoints[profile.OscServiceApi], _ = api["endpoint"].(string)
+			base.Overrides.Region, _ = api["region"].(string)
+			base.Overrides.X509ClientCert, _ = api["x509_cert_path"].(string)
+			base.Overrides.X509ClientKey, _ = api["x509_key_path"].(string)
 		}
 	}
 
 	// fallback to deprecated configuration
-	if config.APIEndpoint == "" {
+	if base.Overrides.Endpoints[profile.OscServiceApi] == "" {
 		endpointsSet := d.Get("endpoints").(*schema.Set)
 		for _, endpointsSetI := range endpointsSet.List() {
 			if endpoints, ok := endpointsSetI.(map[string]any); ok {
 				if v, ok := endpoints["api"].(string); ok && v != "" {
-					config.APIEndpoint = v
+					base.Overrides.Endpoints[profile.OscServiceApi] = v
 				}
 			}
 		}
 	}
-	if config.X509CertPath == "" {
-		if v, ok := d.GetOk("x509_cert_path"); ok {
-			config.X509CertPath = v.(string)
-		}
+	if base.Overrides.X509ClientCert == "" {
+		base.Overrides.X509ClientCert = d.Get("x509_cert_path").(string)
 	}
-	if config.X509KeyPath == "" {
-		if v, ok := d.GetOk("x509_key_path"); ok {
-			config.X509KeyPath = v.(string)
-		}
+	if base.Overrides.X509ClientKey == "" {
+		base.Overrides.X509ClientKey = d.Get("x509_key_path").(string)
 	}
-	if !config.Insecure {
-		if v, ok := d.GetOk("insecure"); ok {
-			config.Insecure = v.(bool)
-		}
+	if base.Overrides.Region == "" {
+		base.Overrides.Region = d.Get("region").(string)
 	}
-	if config.Region == "" {
-		if v, ok := d.GetOk("region"); ok {
-			config.Region = v.(string)
+
+	// we need to get rawconfig to detect if a value is unset
+	raw := d.GetRawConfig()
+	if raw.IsKnown() && !raw.IsNull() {
+		if value := raw.GetAttr("config_file"); value.IsKnown() && !value.IsNull() {
+			base.FilePath = new(value.AsString())
+		}
+		if value := raw.GetAttr("profile"); value.IsKnown() && !value.IsNull() {
+			base.ProfileName = new(value.AsString())
+		}
+		if api := raw.GetAttr("api"); api.IsKnown() && !api.IsNull() {
+			blocks := api.AsValueSlice()
+			if len(blocks) > 0 && blocks[0].IsKnown() && !blocks[0].IsNull() {
+				if value := blocks[0].GetAttr("insecure"); value.IsKnown() && !value.IsNull() {
+					base.Overrides.TlsSkipVerify = new(value.True())
+				}
+			}
+		}
+		if base.Overrides.TlsSkipVerify == nil {
+			if value := raw.GetAttr("insecure"); value.IsKnown() && !value.IsNull() {
+				base.Overrides.TlsSkipVerify = new(value.True())
+			}
 		}
 	}
 
-	return config
+	return base
 }
 
 func providerConfigureClient(ctx context.Context, d *schema.ResourceData) (any, diag.Diagnostics) {
+	opts := client.Options{
+		UserAgent: userAgent,
+		Sanitize:  d.Get("sanitize").(bool),
+	}
 	oscConfig := buildOSCConfig(d)
 
-	// Attributes global to any service
-	if v, ok := d.GetOk("access_key_id"); ok {
-		oscConfig.AccessKey = v.(string)
-	}
-	if v, ok := d.GetOk("secret_key_id"); ok {
-		oscConfig.SecretKey = v.(string)
-	}
-	if v, ok := d.GetOk("profile"); ok {
-		oscConfig.Profile = v.(string)
-	}
-	if v, ok := d.GetOk("config_file"); ok {
-		oscConfig.ConfigFile = v.(string)
-	}
-	oscConfig.UserAgent = UserAgent
-	oscConfig.Sanitize = d.Get("sanitize").(bool)
-
-	oscClient, err := client.NewOSCClient(oscConfig)
+	osc, err := client.NewOSCClient(ctx, oscConfig, opts)
 	if err != nil {
 		return nil, diag.FromErr(err)
 	}
-	outscaleClient := &client.OutscaleClient{
-		OSC: oscClient,
+
+	clients := &client.Clients{
+		OSC: osc,
 	}
 
 	// Create a long-lived context for batchers with tflog subsystem configured
@@ -363,11 +358,11 @@ func providerConfigureClient(ctx context.Context, d *schema.ResourceData) (any, 
 	// Configure's ctx does not work as it gets cancelled after Configure completes
 	batcherCtx := context.WithoutCancel(ctx)
 
-	outscaleClient.VmBatcher = batch.NewVmBatcherByID(oapi.BatcherInterval, outscaleClient.OSC)
-	go outscaleClient.VmBatcher.Run(batcherCtx)
+	clients.VmBatcher = batch.NewVmBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.VmBatcher.Run(batcherCtx)
 
-	outscaleClient.VolumeBatcher = batch.NewVolumeBatcherByID(oapi.BatcherInterval, outscaleClient.OSC)
-	go outscaleClient.VolumeBatcher.Run(batcherCtx)
+	clients.VolumeBatcher = batch.NewVolumeBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.VolumeBatcher.Run(batcherCtx)
 
-	return outscaleClient, nil
+	return clients, nil
 }

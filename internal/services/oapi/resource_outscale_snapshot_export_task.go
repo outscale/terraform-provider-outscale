@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 )
@@ -115,7 +115,7 @@ func ResourceOutscaleSnapshotExportTask() *schema.Resource {
 }
 
 func resourceOAPISnapshotExportTaskCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -186,7 +186,7 @@ func resourceOAPISnapshotExportTaskCreate(ctx context.Context, d *schema.Resourc
 }
 
 func resourceOAPISnapshotExportTaskRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	filter := &osc.FiltersSnapshotExportTask{TaskIds: &[]string{d.Id()}}
@@ -271,7 +271,7 @@ func resourceOAPISnapshotExportTaskRead(ctx context.Context, d *schema.ResourceD
 }
 
 func resourceOAPISnapshotExportTaskUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutUpdate)
 
 	if err := updateOAPITagsSDK(ctx, client, timeout, d); err != nil {

@@ -34,7 +34,7 @@ func DataSourceOutscaleLoadBalancerVms() *schema.Resource {
 func DataSourceOutscaleLoadBalancerVmsRead(ctx context.Context, d *schema.ResourceData,
 	meta any,
 ) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	lb, _, err := readLbs0(ctx, client, d)
 	if err != nil {

@@ -207,7 +207,7 @@ func DataSourceOutscaleLoadBalancers() *schema.Resource {
 }
 
 func DataSourceOutscaleLoadBalancersRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	resp, _, err := readLbs_(ctx, client, d, schema.TypeList)
 	if err != nil {

@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 
@@ -75,7 +75,7 @@ func ResourceOutscaleNetworkInterfaceAttachment() *schema.Resource {
 }
 
 func ResourceOutscaleNetworkInterfaceAttachmentCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -101,7 +101,7 @@ func ResourceOutscaleNetworkInterfaceAttachmentCreate(ctx context.Context, d *sc
 }
 
 func ResourceOutscaleNetworkInterfaceAttachmentRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	nicID := d.Get("nic_id").(string)
@@ -145,7 +145,7 @@ func ResourceOutscaleNetworkInterfaceAttachmentRead(ctx context.Context, d *sche
 }
 
 func ResourceOutscaleNetworkInterfaceAttachmentDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutDelete)
 
@@ -193,7 +193,7 @@ func ResourceOutscaleNetworkInterfaceAttachmentImportStateContext(ctx context.Co
 		Pending: []string{"attaching", "detaching"},
 		Target:  []string{"attached", "detached", "failed"},
 		Timeout: timeout,
-		Refresh: nicLinkRefreshFunc(ctx, meta.(*client.OutscaleClient).OSC, d.Id(), timeout),
+		Refresh: nicLinkRefreshFunc(ctx, meta.(*client.Clients).OSC, d.Id(), timeout),
 	}
 
 	resp, err := stateConf.WaitForStateContext(ctx)

@@ -3,8 +3,8 @@ package oapi
 import (
 	"context"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 
@@ -62,7 +62,7 @@ func ResourceOutscaleNetworkInterfacePrivateIP() *schema.Resource {
 }
 
 func ResourceOutscaleNetworkInterfacePrivateIPCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -94,7 +94,7 @@ func ResourceOutscaleNetworkInterfacePrivateIPCreate(ctx context.Context, d *sch
 }
 
 func ResourceOutscaleNetworkInterfacePrivateIPRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutRead)
 
@@ -155,7 +155,7 @@ func ResourceOutscaleNetworkInterfacePrivateIPRead(ctx context.Context, d *schem
 }
 
 func ResourceOutscaleNetworkInterfacePrivateIPDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutDelete)
 

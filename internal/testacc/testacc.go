@@ -23,7 +23,7 @@ import (
 
 var (
 	// ConfiguredClient is the client configured during provider setup in tests
-	ConfiguredClient *client.OutscaleClient
+	ConfiguredClient *client.Clients
 
 	// AnyError matches any non-empty error message.
 	AnyError = regexp.MustCompile(`(?s).+`)
@@ -142,7 +142,7 @@ func ProtoV6ProviderFactories() map[string]func() (tfprotov6.ProviderServer, err
 			}
 
 			// Create Framework provider with configure callback to capture client
-			frameworkProvider := provider.NewWithConfigure(version.Version, func(c *client.OutscaleClient) {
+			frameworkProvider := provider.NewWithConfigure(version.Version, func(c *client.Clients) {
 				ConfiguredClient = c
 			})
 

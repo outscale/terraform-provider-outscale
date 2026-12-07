@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/samber/lo"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -239,7 +239,7 @@ func getOAPINicSchema() map[string]*schema.Schema {
 
 // Create OAPINic
 func ResourceOutscaleNicCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -281,7 +281,7 @@ func ResourceOutscaleNicCreate(ctx context.Context, d *schema.ResourceData, meta
 
 // Read OAPINic
 func ResourceOutscaleNicRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutRead)
 	dnir := osc.ReadNicsRequest{
@@ -362,7 +362,7 @@ func ResourceOutscaleNicRead(ctx context.Context, d *schema.ResourceData, meta a
 
 // Delete OAPINic
 func ResourceOutscaleNicDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutDelete)
 
@@ -385,7 +385,7 @@ func ResourceOutscaleNicDelete(ctx context.Context, d *schema.ResourceData, meta
 
 func ResourceOutscaleNicDetach(ctx context.Context, meta any, nicID string, timeout time.Duration) error {
 	// if there was an old nic_link, remove it
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	stateConf := &retry.StateChangeConf{
 		Pending: []string{"attaching", "detaching"},
@@ -417,7 +417,7 @@ func ResourceOutscaleNicDetach(ctx context.Context, meta any, nicID string, time
 
 // Update OAPINic
 func ResourceOutscaleNicUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutUpdate)
 
 	if d.HasChange("private_ips") {

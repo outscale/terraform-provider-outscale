@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/from"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
@@ -243,7 +243,7 @@ func ResourceOutscaleImage() *schema.Resource {
 }
 
 func resourceOAPIImageCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -329,7 +329,7 @@ func resourceOAPIImageCreate(ctx context.Context, d *schema.ResourceData, meta a
 }
 
 func resourceOAPIImageRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	id := d.Id()
@@ -423,7 +423,7 @@ func setResourcePermissions(por osc.PermissionsOnResource) []map[string]any {
 }
 
 func resourceOAPIImageUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutUpdate)
 
 	if err := updateOAPITagsSDK(ctx, client, timeout, d); err != nil {
@@ -433,7 +433,7 @@ func resourceOAPIImageUpdate(ctx context.Context, d *schema.ResourceData, meta a
 }
 
 func resourceOAPIImageDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutDelete)
 
 	_, err := client.DeleteImage(ctx, osc.DeleteImageRequest{

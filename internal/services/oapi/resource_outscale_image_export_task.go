@@ -14,8 +14,8 @@ import (
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 )
 
 func ResourceOutscaleImageExportTask() *schema.Resource {
@@ -120,7 +120,7 @@ func ResourceOutscaleImageExportTask() *schema.Resource {
 }
 
 func resourceOAPIImageExportTaskCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	timeout := d.Timeout(schema.TimeoutCreate)
 
@@ -193,7 +193,7 @@ func resourceOAPIImageExportTaskCreate(ctx context.Context, d *schema.ResourceDa
 }
 
 func resourceOAPIImageExportTaskRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	filter := &osc.FiltersReadImageExportTask{TaskIds: &[]string{d.Id()}}
@@ -285,7 +285,7 @@ func resourceOAPIImageExportTaskRead(ctx context.Context, d *schema.ResourceData
 }
 
 func resourceOAPIImageExportTaskUpdate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutUpdate)
 
 	if err := updateOAPITagsSDK(ctx, client, timeout, d); err != nil {

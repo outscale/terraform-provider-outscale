@@ -8,8 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 	"github.com/samber/lo"
@@ -76,7 +76,7 @@ func vpcOAPIPeeringConnectionOptionsSchema() *schema.Schema {
 }
 
 func DataSourceOutscaleNetPeeringRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	log.Printf("[DEBUG] Reading Net Peering Connections.")
 
@@ -181,7 +181,8 @@ func buildOutscaleLinPeeringConnectionFilters(set *schema.Set) (*osc.FiltersNetP
 			filters.StateMessages = &filterValues
 		case "expiration_dates":
 			expirationDates, err := utils.StringSliceToTimeSlice(
-				filterValues, "expiration_dates")
+				filterValues, "expiration_dates",
+			)
 			if err != nil {
 				return nil, err
 			}

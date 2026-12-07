@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/outscale/osc-sdk-go/v3/pkg/oks"
+	"github.com/outscale/osc-sdk-go/services/oks/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
 
 	"k8s.io/apimachinery/pkg/api/meta"
