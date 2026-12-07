@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -76,7 +76,7 @@ func DataSourceOutscaleNatServices() *schema.Resource {
 }
 
 func DataSourceOutscaleNatServicesRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	filters, filtersOk := d.GetOk("filter")
 	natGatewayID, natGatewayIDOK := d.GetOk("nat_service_ids")

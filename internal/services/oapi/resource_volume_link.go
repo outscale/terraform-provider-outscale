@@ -16,8 +16,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/outscale/goutils/sdk/batch"
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/to"
@@ -65,7 +65,7 @@ func (r *resourceVolumeLink) Configure(_ context.Context, req resource.Configure
 	if req.ProviderData == nil {
 		return
 	}
-	client, ok := req.ProviderData.(client.OutscaleClient)
+	client, ok := req.ProviderData.(client.Clients)
 	if !ok {
 		resp.Diagnostics.AddError(
 			"Unexpected Resource Configure Type",
@@ -186,7 +186,8 @@ func (r *resourceVolumeLink) Create(ctx context.Context, req resource.CreateRequ
 		Refresh: r.stateRefreshFunc(data.VolumeId.ValueString()),
 	}
 	if _, err := volStateConf.WaitForStateContext(ctx); err != nil {
-		resp.Diagnostics.AddError(volumeLinkErrVolumeState,
+		resp.Diagnostics.AddError(
+			volumeLinkErrVolumeState,
 			fmt.Sprintf("Expected state 'available', got: '%s' ", err.Error()),
 		)
 		return
@@ -199,7 +200,8 @@ func (r *resourceVolumeLink) Create(ctx context.Context, req resource.CreateRequ
 		Refresh: r.vmStateRefreshFunc(data.VmId.ValueString()),
 	}
 	if _, err := vmStateConf.WaitForStateContext(ctx); err != nil {
-		resp.Diagnostics.AddError(volumeLinkErrVmState,
+		resp.Diagnostics.AddError(
+			volumeLinkErrVmState,
 			fmt.Sprintf("Expected state 'running', got: '%s' ", err.Error()),
 		)
 		return
@@ -237,7 +239,8 @@ func (r *resourceVolumeLink) Create(ctx context.Context, req resource.CreateRequ
 	}
 	volumeAny, err := linkedStateConf.WaitForStateContext(ctx)
 	if err != nil {
-		resp.Diagnostics.AddError(volumeLinkErrWait,
+		resp.Diagnostics.AddError(
+			volumeLinkErrWait,
 			fmt.Sprintf("Expected state 'attached', got: '%s' ", err.Error()),
 		)
 		return

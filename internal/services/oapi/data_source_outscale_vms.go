@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/outscale/goutils/sdk/batch"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/services/oapi/oapihelpers"
 )
@@ -65,8 +65,8 @@ func DataSourceOutscaleVMSSchema() map[string]*schema.Schema {
 }
 
 func DataSourceOutscaleVMSRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	volumeBatcher := meta.(*client.OutscaleClient).VolumeBatcher
-	client := meta.(*client.OutscaleClient).OSC
+	volumeBatcher := meta.(*client.Clients).VolumeBatcher
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	filters, filtersOk := d.GetOk("filter")

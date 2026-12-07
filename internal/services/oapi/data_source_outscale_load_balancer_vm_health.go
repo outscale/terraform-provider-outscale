@@ -8,8 +8,8 @@ import (
 	sdkid "github.com/hashicorp/terraform-plugin-sdk/v2/helper/id"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/samber/lo"
 )
@@ -63,7 +63,7 @@ func DataSourceOutscaleLoadBalancerVmsHeals() *schema.Resource {
 }
 
 func DataSourceOutscaleLoadBalancerVmsHealRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	ename, ok := d.GetOk("load_balancer_name")
 	if !ok {

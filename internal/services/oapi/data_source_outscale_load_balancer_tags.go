@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
 
@@ -23,7 +23,7 @@ func DataSourceOutscaleLBUTags() *schema.Resource {
 }
 
 func DataSourceOutscaleLBUTagsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	ename, nameOk := d.GetOk("load_balancer_names")
 	if !nameOk {

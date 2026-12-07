@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/outscale/goutils/sdk/batch"
+	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/to"
@@ -34,7 +35,7 @@ var (
 
 type FrameworkProvider struct {
 	version     string
-	onConfigure func(*client.OutscaleClient)
+	onConfigure func(*client.Clients)
 }
 
 func New(version string) provider.Provider {
@@ -43,7 +44,7 @@ func New(version string) provider.Provider {
 	}
 }
 
-func NewWithConfigure(version string, on func(*client.OutscaleClient)) provider.Provider {
+func NewWithConfigure(version string, on func(*client.Clients)) provider.Provider {
 	return &FrameworkProvider{
 		version:     version,
 		onConfigure: on,
@@ -246,12 +247,11 @@ func (p *FrameworkProvider) Configure(ctx context.Context, req provider.Configur
 		config.Sanitize = types.BoolValue(true)
 	}
 
-	client, err := config.newClient(ctx)
+	clients, err := config.newClients(ctx)
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Unable to create Client",
-			"If the error is not clear, please contact the provider developers.\n\n"+
-				err.Error(),
+			err.Error(),
 		)
 		return
 	}
@@ -261,26 +261,26 @@ func (p *FrameworkProvider) Configure(ctx context.Context, req provider.Configur
 	// Configure's ctx does not work as it gets cancelled after Configure completes
 	batcherCtx := context.WithoutCancel(ctx)
 
-	client.VolumeBatcher = batch.NewVolumeBatcherByID(oapi.BatcherInterval, client.OSC)
-	go client.VolumeBatcher.Run(batcherCtx)
+	clients.VolumeBatcher = batch.NewVolumeBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.VolumeBatcher.Run(batcherCtx)
 
-	client.SecurityGroupBatcher = batch.NewSecurityGroupBatcherByID(oapi.BatcherInterval, client.OSC)
-	go client.SecurityGroupBatcher.Run(batcherCtx)
+	clients.SecurityGroupBatcher = batch.NewSecurityGroupBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.SecurityGroupBatcher.Run(batcherCtx)
 
-	client.NetBatcher = batch.NewNetBatcherByID(oapi.BatcherInterval, client.OSC)
-	go client.NetBatcher.Run(batcherCtx)
+	clients.NetBatcher = batch.NewNetBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.NetBatcher.Run(batcherCtx)
 
-	client.SubnetBatcher = batch.NewSubnetBatcherByID(oapi.BatcherInterval, client.OSC)
-	go client.SubnetBatcher.Run(batcherCtx)
+	clients.SubnetBatcher = batch.NewSubnetBatcherByID(oapi.BatcherInterval, clients.OSC)
+	go clients.SubnetBatcher.Run(batcherCtx)
 
-	client.KeyMutex = keymutex.NewHashed(0)
+	clients.KeyMutex = keymutex.NewHashed(0)
 
-	resp.DataSourceData = *client
-	resp.ResourceData = *client
-	resp.EphemeralResourceData = *client
+	resp.DataSourceData = *clients
+	resp.ResourceData = *clients
+	resp.EphemeralResourceData = *clients
 
 	if p.onConfigure != nil {
-		p.onConfigure(client)
+		p.onConfigure(clients)
 	}
 }
 
@@ -364,61 +364,53 @@ func (p *FrameworkProvider) EphemeralResources(_ context.Context) []func() ephem
 	}
 }
 
-func (data *ProviderModel) newClient(ctx context.Context) (*client.OutscaleClient, error) {
-	oscConfig, diag := data.buildOSCConfig(ctx)
-	if diag.HasError() {
-		return nil, fmt.Errorf("failed to build osc config: %v", diag.Errors())
-	}
-	oksConfig, diag := data.buildOKSConfig(ctx)
-	if diag.HasError() {
-		return nil, fmt.Errorf("failed to build oks config: %v", diag.Errors())
-	}
-	oosConfig, diag := data.buildOOSConfig(ctx)
-	if diag.HasError() {
-		return nil, fmt.Errorf("failed to build oks config: %v", diag.Errors())
+func (data *ProviderModel) newClients(ctx context.Context) (*client.Clients, error) {
+	base := profile.Options{
+		Overrides: profile.Fields{
+			AccessKey: data.AccessKey.ValueString(),
+			SecretKey: data.SecretKey.ValueString(),
+		},
 	}
 
-	// Attributes global to any service
-	if fwhelpers.IsSet(data.AccessKey) {
-		oscConfig.AccessKey = data.AccessKey.ValueString()
-		oksConfig.AccessKey = data.AccessKey.ValueString()
-		oosConfig.AccessKey = data.AccessKey.ValueString()
+	// If Unknown, FW will return an empty string and default SDK value would be lost
+	if !data.ConfigFile.IsUnknown() {
+		base.FilePath = data.ConfigFile.ValueStringPointer()
 	}
-	if fwhelpers.IsSet(data.SecretKey) {
-		oscConfig.SecretKey = data.SecretKey.ValueString()
-		oksConfig.SecretKey = data.SecretKey.ValueString()
-		oosConfig.SecretKey = data.SecretKey.ValueString()
+	if !data.Profile.IsUnknown() {
+		base.ProfileName = data.Profile.ValueStringPointer()
 	}
-	if fwhelpers.IsSet(data.Profile) {
-		oscConfig.Profile = data.Profile.ValueString()
-		oksConfig.Profile = data.Profile.ValueString()
-		oosConfig.Profile = data.Profile.ValueString()
-	}
-	if fwhelpers.IsSet(data.ConfigFile) {
-		oscConfig.ConfigFile = data.ConfigFile.ValueString()
-		oksConfig.ConfigFile = data.ConfigFile.ValueString()
-		oosConfig.ConfigFile = data.ConfigFile.ValueString()
-	}
-	oscConfig.Sanitize = data.Sanitize.ValueBool()
-	oksConfig.Sanitize = data.Sanitize.ValueBool()
-	oscConfig.UserAgent = UserAgent
-	oksConfig.UserAgent = UserAgent
-	oosConfig.UserAgent = UserAgent
 
-	osc, err := client.NewOSCClient(oscConfig)
+	oscConfig, diags := data.buildOSCConfig(ctx, base)
+	if diags.HasError() {
+		return nil, fmt.Errorf("failed to build osc config: %v", diags.Errors())
+	}
+	oksConfig, diags := data.buildOKSConfig(ctx, base)
+	if diags.HasError() {
+		return nil, fmt.Errorf("failed to build oks config: %v", diags.Errors())
+	}
+	oosConfig, diags := data.buildOOSConfig(ctx, base)
+	if diags.HasError() {
+		return nil, fmt.Errorf("failed to build oos config: %v", diags.Errors())
+	}
+
+	opts := client.Options{
+		UserAgent: userAgent,
+		Sanitize:  data.Sanitize.ValueBool(),
+	}
+	osc, err := client.NewOSCClient(ctx, oscConfig, opts)
 	if err != nil {
 		return nil, err
 	}
-	oks, err := client.NewOKSClient(oksConfig)
+	oks, err := client.NewOKSClient(ctx, oksConfig, opts)
 	if err != nil {
 		return nil, err
 	}
-	oos, err := client.NewOOSClient(ctx, oosConfig)
+	oos, err := client.NewOOSClient(ctx, oosConfig, opts)
 	if err != nil {
 		return nil, err
 	}
 
-	client := &client.OutscaleClient{
+	client := &client.Clients{
 		OKS: oks,
 		OSC: osc,
 		OOS: oos,
@@ -427,90 +419,100 @@ func (data *ProviderModel) newClient(ctx context.Context) (*client.OutscaleClien
 	return client, nil
 }
 
-func (data *ProviderModel) buildOSCConfig(ctx context.Context) (config client.Config, diags diag.Diagnostics) {
+func (data *ProviderModel) buildOSCConfig(ctx context.Context, config profile.Options) (profile.Options, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	config.Overrides.Endpoints = make(map[profile.OscService]string)
+
 	if fwhelpers.IsSet(data.API) {
 		apiModel, diag := to.Slice[APIModel](ctx, data.API)
 		diags.Append(diag...)
 		if diags.HasError() {
-			return
+			return config, diags
 		}
 
 		if len(apiModel) > 0 {
-			config.APIEndpoint = apiModel[0].Endpoint.ValueString()
-			config.Region = apiModel[0].Region.ValueString()
-			config.X509CertPath = apiModel[0].X509CertPath.ValueString()
-			config.X509KeyPath = apiModel[0].X509KeyPath.ValueString()
-			config.Insecure = apiModel[0].Insecure.ValueBool()
+			config.Overrides.Endpoints[profile.OscServiceApi] = apiModel[0].Endpoint.ValueString()
+			config.Overrides.Region = apiModel[0].Region.ValueString()
+			config.Overrides.X509ClientCert = apiModel[0].X509CertPath.ValueString()
+			config.Overrides.X509ClientKey = apiModel[0].X509KeyPath.ValueString()
+
+			if fwhelpers.IsSet(apiModel[0].Insecure) {
+				config.Overrides.TlsSkipVerify = apiModel[0].Insecure.ValueBoolPointer()
+			}
 		}
 	}
 	// fallback to deprecated configuration
-	if config.APIEndpoint == "" && len(data.Endpoints) > 0 && fwhelpers.IsSet(data.Endpoints[0].API) {
-		config.APIEndpoint = data.Endpoints[0].API.ValueString()
+	if config.Overrides.Endpoints[profile.OscServiceApi] == "" && len(data.Endpoints) > 0 {
+		config.Overrides.Endpoints[profile.OscServiceApi] = data.Endpoints[0].API.ValueString()
 	}
-	if config.X509CertPath == "" && fwhelpers.IsSet(data.X509CertPath) {
-		config.X509CertPath = data.X509CertPath.ValueString()
+	if config.Overrides.X509ClientCert == "" {
+		config.Overrides.X509ClientCert = data.X509CertPath.ValueString()
 	}
-	if config.X509KeyPath == "" && fwhelpers.IsSet(data.X509KeyPath) {
-		config.X509KeyPath = data.X509KeyPath.ValueString()
+	if config.Overrides.X509ClientKey == "" {
+		config.Overrides.X509ClientKey = data.X509KeyPath.ValueString()
 	}
-	if fwhelpers.IsSet(data.Insecure) {
-		config.Insecure = data.Insecure.ValueBool()
+	if config.Overrides.TlsSkipVerify == nil && fwhelpers.IsSet(data.Insecure) {
+		config.Overrides.TlsSkipVerify = data.Insecure.ValueBoolPointer()
 	}
 
 	// fallback to global attributes
-	if config.Region == "" && fwhelpers.IsSet(data.Region) {
-		config.Region = data.Region.ValueString()
+	if config.Overrides.Region == "" && fwhelpers.IsSet(data.Region) {
+		config.Overrides.Region = data.Region.ValueString()
 	}
 
-	return
+	return config, diags
 }
 
-func (data *ProviderModel) buildOKSConfig(ctx context.Context) (config client.Config, diags diag.Diagnostics) {
+func (data *ProviderModel) buildOKSConfig(ctx context.Context, config profile.Options) (profile.Options, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	config.Overrides.Endpoints = make(map[profile.OscService]string)
+
 	if fwhelpers.IsSet(data.OKS) {
 		oksModel, diag := to.Slice[OKSModel](ctx, data.OKS)
 		diags.Append(diag...)
 		if diags.HasError() {
-			return
+			return config, diags
 		}
 
 		if len(oksModel) > 0 {
-			config.OKSEndpoint = oksModel[0].Endpoint.ValueString()
-			config.Region = oksModel[0].Region.ValueString()
+			config.Overrides.Endpoints[profile.OscServiceOKS] = oksModel[0].Endpoint.ValueString()
+			config.Overrides.Region = oksModel[0].Region.ValueString()
 		}
 	}
 	// fallback to deprecated configuration
-	if config.OKSEndpoint == "" && len(data.Endpoints) > 0 && fwhelpers.IsSet(data.Endpoints[0].OKS) {
-		config.OKSEndpoint = data.Endpoints[0].OKS.ValueString()
+	if config.Overrides.Endpoints[profile.OscServiceOKS] == "" && len(data.Endpoints) > 0 {
+		config.Overrides.Endpoints[profile.OscServiceOKS] = data.Endpoints[0].OKS.ValueString()
+	}
+	if config.Overrides.Region == "" {
+		config.Overrides.Region = data.Region.ValueString()
 	}
 
-	// fallback to global attributes
-	if config.Region == "" && fwhelpers.IsSet(data.Region) {
-		config.Region = data.Region.ValueString()
-	}
-
-	return
+	return config, diags
 }
 
-func (data *ProviderModel) buildOOSConfig(ctx context.Context) (config client.Config, diags diag.Diagnostics) {
+func (data *ProviderModel) buildOOSConfig(ctx context.Context, config profile.Options) (profile.Options, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	config.Overrides.Endpoints = make(map[profile.OscService]string)
+
 	if fwhelpers.IsSet(data.OOS) {
 		oosModel, diag := to.Slice[OOSModel](ctx, data.OOS)
 		diags.Append(diag...)
 		if diags.HasError() {
-			return
+			return config, diags
 		}
 
 		if len(oosModel) > 0 {
-			config.OOSEndpoint = oosModel[0].Endpoint.ValueString()
-			config.Region = oosModel[0].Region.ValueString()
+			config.Overrides.Endpoints[profile.OscServiceOOS] = oosModel[0].Endpoint.ValueString()
+			config.Overrides.Region = oosModel[0].Region.ValueString()
 		}
 	}
 	// fallback to deprecated configuration
-	if config.OOSEndpoint == "" && len(data.Endpoints) > 0 && fwhelpers.IsSet(data.Endpoints[0].OOS) {
-		config.OOSEndpoint = data.Endpoints[0].OOS.ValueString()
+	if config.Overrides.Endpoints[profile.OscServiceOOS] == "" && len(data.Endpoints) > 0 {
+		config.Overrides.Endpoints[profile.OscServiceOOS] = data.Endpoints[0].OOS.ValueString()
 	}
-	if config.Region == "" && fwhelpers.IsSet(data.Region) {
-		config.Region = data.Region.ValueString()
+	if config.Overrides.Region == "" {
+		config.Overrides.Region = data.Region.ValueString()
 	}
 
-	return
+	return config, diags
 }

@@ -7,8 +7,8 @@ import (
 	"log"
 	"time"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/services/oapi/oapihelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/utils"
@@ -277,7 +277,7 @@ func ResourceOutscaleLoadBalancerAttributesCreate(ctx context.Context, d *schema
 }
 
 func loadBalancerAttributesDoRequest(ctx context.Context, d *schema.ResourceData, meta any, req osc.UpdateLoadBalancerRequest, timeout time.Duration) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	_, err := client.UpdateLoadBalancer(ctx, req, options.WithRetryTimeout(timeout))
 	if err != nil {
@@ -291,7 +291,7 @@ func loadBalancerAttributesDoRequest(ctx context.Context, d *schema.ResourceData
 }
 
 func ResourceOutscaleLoadBalancerAttributesCreate_(ctx context.Context, d *schema.ResourceData, meta any, isUpdate bool) diag.Diagnostics {
-	conn := meta.(*client.OutscaleClient).OSC
+	conn := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutCreate)
 	if isUpdate {
 		timeout = d.Timeout(schema.TimeoutUpdate)
@@ -398,7 +398,7 @@ func ResourceOutscaleLoadBalancerAttributesCreate_(ctx context.Context, d *schem
 }
 
 func ResourceOutscaleLoadBalancerAttributesRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 	timeout := d.Timeout(schema.TimeoutRead)
 
 	elbName := d.Id()
@@ -503,7 +503,7 @@ func ResourceOutscaleLoadBalancerAttributesDelete(ctx context.Context, d *schema
 	var err error
 	timeout := d.Timeout(schema.TimeoutDelete)
 
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	ename, ok := d.GetOk("load_balancer_name")
 

@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/samber/lo"
 	"github.com/spf13/cast"
 
@@ -96,7 +96,7 @@ func DataSourceOutscaleVolume() *schema.Resource {
 }
 
 func datasourceOAPIVolumeRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	filters, filtersOk := d.GetOk("filter")
 	volumeIds, VolumeIdsOk := d.GetOk("volume_id")

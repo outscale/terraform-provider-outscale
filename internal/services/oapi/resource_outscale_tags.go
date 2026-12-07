@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/outscale/goutils/sdk/ptr"
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/samber/lo"
 
@@ -35,7 +35,7 @@ func ResourceOutscaleTags() *schema.Resource {
 }
 
 func ResourceOutscaleTagsCreate(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	request := osc.CreateTagsRequest{}
 
@@ -70,7 +70,7 @@ func ResourceOutscaleTagsCreate(ctx context.Context, d *schema.ResourceData, met
 }
 
 func ResourceOutscaleTagsRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	// Build up search parameters
 	params := osc.ReadTagsRequest{
@@ -117,7 +117,7 @@ func ResourceOutscaleTagsRead(ctx context.Context, d *schema.ResourceData, meta 
 }
 
 func ResourceOutscaleTagsDelete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	request := osc.DeleteTagsRequest{}
 

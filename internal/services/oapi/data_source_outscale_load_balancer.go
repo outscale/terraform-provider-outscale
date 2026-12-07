@@ -10,8 +10,8 @@ import (
 	"github.com/outscale/goutils/sdk/ptr"
 	"github.com/samber/lo"
 
+	"github.com/outscale/osc-sdk-go/services/osc/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
-	"github.com/outscale/osc-sdk-go/v3/pkg/osc"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -282,7 +282,7 @@ func readLbs0(ctx context.Context, client *osc.Client, d *schema.ResourceData) (
 }
 
 func DataSourceOutscaleLoadBalancerRead(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	client := meta.(*client.OutscaleClient).OSC
+	client := meta.(*client.Clients).OSC
 
 	lb, _, err := readLbs0(ctx, client, d)
 	if err != nil {
