@@ -33,7 +33,10 @@
                             }
                         ]
                     ],
-                    "identity_schema_version": 0
+                    "identity_schema_version": 0,
+                    "dependencies": [
+                        "random_string.suffix"
+                    ]
                 }
             ]
         },
@@ -553,7 +556,8 @@
                         "outscale_nic.nic02",
                         "outscale_nic.nic03",
                         "outscale_subnet.subnet01",
-                        "outscale_subnet.subnet02"
+                        "outscale_subnet.subnet02",
+                        "random_string.suffix"
                     ]
                 }
             ]
