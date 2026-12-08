@@ -30,4 +30,6 @@ resource "outscale_user_group" "group-2" {
 data "outscale_user_groups_per_user" "usegroups_per_user01" {
   user_name = outscale_user.user-1.user_name
   user_path = outscale_user.user-1.path
+
+  depends_on = [outscale_user_group.group-1, outscale_user_group.group-2]
 }
