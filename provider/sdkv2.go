@@ -344,7 +344,7 @@ func providerConfigureClient(ctx context.Context, d *schema.ResourceData) (any, 
 	}
 	oscConfig := buildOSCConfig(d)
 
-	osc, err := client.NewOSCClient(ctx, oscConfig, opts)
+	osc, _, err := client.NewOSCClient(ctx, oscConfig, opts)
 	if err != nil {
 		return nil, diag.FromErr(err)
 	}
