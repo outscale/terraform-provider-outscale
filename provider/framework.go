@@ -8,6 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
@@ -19,6 +20,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/outscale/goutils/sdk/batch"
 	"github.com/outscale/osc-sdk-go/v3/pkg/profile"
+	"github.com/outscale/terraform-provider-outscale/internal/actions"
 	"github.com/outscale/terraform-provider-outscale/internal/client"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/to"
@@ -31,6 +33,7 @@ import (
 var (
 	_ provider.Provider                       = &FrameworkProvider{}
 	_ provider.ProviderWithEphemeralResources = &FrameworkProvider{}
+	_ provider.ProviderWithActions            = &FrameworkProvider{}
 )
 
 type FrameworkProvider struct {
@@ -278,6 +281,7 @@ func (p *FrameworkProvider) Configure(ctx context.Context, req provider.Configur
 	resp.DataSourceData = *clients
 	resp.ResourceData = *clients
 	resp.EphemeralResourceData = *clients
+	resp.ActionData = clients
 
 	if p.onConfigure != nil {
 		p.onConfigure(clients)
@@ -364,6 +368,12 @@ func (p *FrameworkProvider) EphemeralResources(_ context.Context) []func() ephem
 	}
 }
 
+func (p *FrameworkProvider) Actions(_ context.Context) []func() action.Action {
+	return []func() action.Action{
+		actions.NewProfileExplain,
+	}
+}
+
 func (data *ProviderModel) newClients(ctx context.Context) (*client.Clients, error) {
 	base := profile.Options{
 		Overrides: profile.Fields{
@@ -397,15 +407,15 @@ func (data *ProviderModel) newClients(ctx context.Context) (*client.Clients, err
 		UserAgent: userAgent,
 		Sanitize:  data.Sanitize.ValueBool(),
 	}
-	osc, err := client.NewOSCClient(ctx, oscConfig, opts)
+	osc, oscProfile, err := client.NewOSCClient(ctx, oscConfig, opts)
 	if err != nil {
 		return nil, err
 	}
-	oks, err := client.NewOKSClient(ctx, oksConfig, opts)
+	oks, oksProfile, err := client.NewOKSClient(ctx, oksConfig, opts)
 	if err != nil {
 		return nil, err
 	}
-	oos, err := client.NewOOSClient(ctx, oosConfig, opts)
+	oos, oosProfile, err := client.NewOOSClient(ctx, oosConfig, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -414,6 +424,11 @@ func (data *ProviderModel) newClients(ctx context.Context) (*client.Clients, err
 		OKS: oks,
 		OSC: osc,
 		OOS: oos,
+		Profiles: map[profile.OscService]client.LoadedProfile{
+			profile.OscServiceApi: oscProfile,
+			profile.OscServiceOKS: oksProfile,
+			profile.OscServiceOOS: oosProfile,
+		},
 	}
 
 	return client, nil

@@ -15,10 +15,11 @@ import (
 func newProfile(t *testing.T, opts profile.Options) *profile.Profile {
 	t.Helper()
 
-	p, err := client.LoadProfile(t.Context(), profile.OscServiceApi, opts)
+	loaded, err := client.LoadProfile(t.Context(), profile.OscServiceApi, opts)
+	require.NotNil(t, loaded.Profile)
 	require.NoError(t, err)
 
-	return p
+	return loaded.Profile
 }
 
 func TestOSCProfileConfigPriority(t *testing.T) {
@@ -145,7 +146,7 @@ func TestOSCApiEndpoint(t *testing.T) {
 			},
 		}
 
-		c, err := client.NewOSCClient(t.Context(), opts, client.Options{})
+		c, _, err := client.NewOSCClient(t.Context(), opts, client.Options{})
 		require.NoError(t, err)
 
 		return c

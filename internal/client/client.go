@@ -9,6 +9,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/config"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/outscale/goutils/sdk/batch"
+	"github.com/outscale/goutils/sdk/sanitize"
 	"github.com/outscale/osc-sdk-go/services/oks/v3"
 	"github.com/outscale/osc-sdk-go/services/oos/v3"
 	"github.com/outscale/osc-sdk-go/v3/pkg/options"
@@ -24,6 +25,8 @@ type Clients struct {
 	OSC *osc.Client
 	OOS *oos.Client
 
+	Profiles map[profile.OscService]LoadedProfile
+
 	// OSC API Batchers
 	VmBatcher            *batch.BatcherByID[osc.Vm]
 	VolumeBatcher        *batch.BatcherByID[osc.Volume]
@@ -34,6 +37,11 @@ type Clients struct {
 	KeyMutex keymutex.KeyMutex
 }
 
+type LoadedProfile struct {
+	Profile     *profile.Profile
+	Explanation profile.Explanation
+}
+
 // Defines provider-specific client options
 type Options struct {
 	UserAgent string
@@ -42,39 +50,51 @@ type Options struct {
 
 var hostRegex = regexp.MustCompile(`^(?:https://)?api\.[a-z0-9-]+\.outscale\.com$`)
 
-func NewOSCClient(ctx context.Context, profileOpts profile.Options, opts Options) (*osc.Client, error) {
-	sdkProfile, err := LoadProfile(ctx, profile.OscServiceApi, profileOpts)
+func NewOSCClient(ctx context.Context, profileOpts profile.Options, opts Options) (*osc.Client, LoadedProfile, error) {
+	loaded, err := LoadProfile(ctx, profile.OscServiceApi, profileOpts)
 	if err != nil {
-		return nil, fmt.Errorf("new osc profile: %w", err)
+		return nil, loaded, fmt.Errorf("new osc profile: %w", err)
 	}
 
 	// SDKv2 handled endpoint as the host of the client, so we normalize it to a full endpoint to be backward compatible
-	if hostRegex.MatchString(sdkProfile.Endpoints[profile.OscServiceApi]) {
-		sdkProfile.Endpoints[profile.OscServiceApi] = fmt.Sprintf("%s://api.%s.outscale.com/api/v1", sdkProfile.Protocol, sdkProfile.Region)
+	if hostRegex.MatchString(loaded.Profile.Endpoints[profile.OscServiceApi]) {
+		loaded.Profile.Endpoints[profile.OscServiceApi] = fmt.Sprintf("%s://api.%s.outscale.com/api/v1", loaded.Profile.Protocol, loaded.Profile.Region)
 	}
 
 	logger := options.WithLogging(logging.NewTflogWrapper(opts.Sanitize))
 	agent := options.WithUseragent(opts.UserAgent)
 
-	return osc.NewClient(sdkProfile, agent, logger)
+	osc, err := osc.NewClient(loaded.Profile, agent, logger)
+
+	if opts.Sanitize {
+		loaded.Profile = sanitize.Sanitize(loaded.Profile)
+	}
+
+	return osc, loaded, err
 }
 
-func NewOKSClient(ctx context.Context, profileOpts profile.Options, opts Options) (*oks.Client, error) {
-	sdkProfile, err := LoadProfile(ctx, profile.OscServiceOKS, profileOpts)
+func NewOKSClient(ctx context.Context, profileOpts profile.Options, opts Options) (*oks.Client, LoadedProfile, error) {
+	loaded, err := LoadProfile(ctx, profile.OscServiceOKS, profileOpts)
 	if err != nil {
-		return nil, fmt.Errorf("new oks profile: %w", err)
+		return nil, loaded, fmt.Errorf("new oks profile: %w", err)
 	}
 
 	logger := options.WithLogging(logging.NewTflogWrapper(opts.Sanitize))
 	agent := options.WithUseragent(opts.UserAgent)
 
-	return oks.NewClient(sdkProfile, agent, logger)
+	oks, err := oks.NewClient(loaded.Profile, agent, logger)
+
+	if opts.Sanitize {
+		loaded.Profile = sanitize.Sanitize(loaded.Profile)
+	}
+
+	return oks, loaded, err
 }
 
-func NewOOSClient(ctx context.Context, profileOpts profile.Options, opts Options) (*oos.Client, error) {
-	sdkProfile, err := LoadProfile(ctx, profile.OscServiceOOS, profileOpts)
+func NewOOSClient(ctx context.Context, profileOpts profile.Options, opts Options) (*oos.Client, LoadedProfile, error) {
+	loaded, err := LoadProfile(ctx, profile.OscServiceOOS, profileOpts)
 	if err != nil {
-		return nil, fmt.Errorf("new oos profile: %w", err)
+		return nil, loaded, fmt.Errorf("new oos profile: %w", err)
 	}
 
 	s3opts := []config.LoadOptionsFunc{
@@ -85,10 +105,18 @@ func NewOOSClient(ctx context.Context, profileOpts profile.Options, opts Options
 		oos.WithUseragent(opts.UserAgent),
 	}
 
-	return oos.NewClient(ctx, sdkProfile, s3opts...)
+	oos, err := oos.NewClient(ctx, loaded.Profile, s3opts...)
+
+	if opts.Sanitize {
+		loaded.Profile = sanitize.Sanitize(loaded.Profile)
+	}
+
+	return oos, loaded, err
 }
 
-func LoadProfile(ctx context.Context, service profile.OscService, opts profile.Options) (*profile.Profile, error) {
+func LoadProfile(ctx context.Context, service profile.OscService, opts profile.Options) (LoadedProfile, error) {
+	var loaded LoadedProfile
+
 	optsFunc := func(target *profile.Options) error {
 		*target = opts
 		return nil
@@ -97,7 +125,7 @@ func LoadProfile(ctx context.Context, service profile.OscService, opts profile.O
 	var explanation profile.Explanation
 	sdkProfile, err := profile.NewWith(optsFunc, profile.ExplainTo(&explanation))
 	if err != nil {
-		return nil, err
+		return loaded, err
 	}
 
 	fields := map[string]any{
@@ -110,5 +138,8 @@ func LoadProfile(ctx context.Context, service profile.OscService, opts profile.O
 	}
 	tflog.Info(ctx, "Loaded profile explanation", fields)
 
-	return sdkProfile, nil
+	loaded.Profile = sdkProfile
+	loaded.Explanation = explanation
+
+	return loaded, nil
 }
