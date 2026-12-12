@@ -16,7 +16,7 @@ jobs:
       with:
         persist-credentials: false
     - name: Plumber
-      uses: outscale/.github/pipeline-compliance@dfa747ea77f97fdc5a0bf745e4933a8d68631f89 # v1.1.2
+      uses: outscale/.github/pipeline-compliance@b91220f78106379c55d823c50c99e491cbd693c9 # v1.5.3
       with:
         plumber-threshold: 93
         github-token: ${{ secrets.PLUMBER_TOKEN }}
