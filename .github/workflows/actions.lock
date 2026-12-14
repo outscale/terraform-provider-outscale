@@ -14,15 +14,12 @@ workflows:
         - 'github/codeql-action@v4.39.3'
     '.github/workflows/compliance.yml':
         - 'actions/checkout@v7.0.1'
-        - 'outscale/.github@v1.1.2'
+        - 'outscale/.github@renovate/getplumber-plumber-0.x'
     '.github/workflows/generate_binaries_on_pr.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-go@v7.0.0'
         - 'actions/upload-artifact@v7.0.1'
         - 'goreleaser/goreleaser-action@v7.2.2'
-    '.github/workflows/generate_doc.yml':
-        - 'actions/checkout@v7.0.1'
-        - 'actions/setup-python@v7.0.0'
     '.github/workflows/gitleaks.yml':
         - 'actions/checkout@v7.0.1'
         - 'outscale/.github@2d75eac744aeab89dc784a17c9c99e9881c6e30d'
@@ -84,9 +81,9 @@ dependencies:
         commit: 'sha1-5fda3b95a4ea91299a34e894583c3862153e4b97'
         owner_id: 44036562
         repo_id: 192625525
-    'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a':
-        ref: 'v7.0.1'
-        commit: 'sha1-043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
+    'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9':
+        ref: 'v7.0.2'
+        commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
     'actions/upload-artifact@v7.0.1':
@@ -104,17 +101,17 @@ dependencies:
         commit: 'sha1-2dc316deee8e90f13e1a351ab510b4d5bc0c82cd'
         owner_id: 1951866
         repo_id: 260488959
-    'getplumber/plumber@a697e9c316b058d279861719c73b87093fb5a60f':
-        ref: 'v0.3.86'
-        commit: 'sha1-a697e9c316b058d279861719c73b87093fb5a60f'
+    'getplumber/plumber@35d38449efa72a2192dc82fb9ff1fff9b169fd17':
+        ref: 'v0.7.37'
+        commit: 'sha1-35d38449efa72a2192dc82fb9ff1fff9b169fd17'
         owner_id: 255179076
         repo_id: 1137327132
         uses:
-            - 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a'
-            - 'github/codeql-action@8aad20d150bbac5944a9f9d289da16a4b0d87c1e'
-    'github/codeql-action@8aad20d150bbac5944a9f9d289da16a4b0d87c1e':
-        ref: 'v4.36.2'
-        commit: 'sha1-8aad20d150bbac5944a9f9d289da16a4b0d87c1e'
+            - 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'
+            - 'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934'
+    'github/codeql-action@915412ff23e8b7659517e607487dbeae018f2934':
+        ref: 'v4.39.5'
+        commit: 'sha1-915412ff23e8b7659517e607487dbeae018f2934'
         owner_id: 9919
         repo_id: 259445878
     'github/codeql-action@v4.39.3':
@@ -159,6 +156,13 @@ dependencies:
         repo_id: 1008856089
         uses:
             - 'gitleaks/gitleaks-action@v3'
+    'outscale/.github@renovate/getplumber-plumber-0.x':
+        ref: 'renovate/getplumber-plumber-0.x'
+        commit: 'sha1-11be3d576a45c167e6d619e62b400d175a748412'
+        owner_id: 8233735
+        repo_id: 1008856089
+        uses:
+            - 'getplumber/plumber@35d38449efa72a2192dc82fb9ff1fff9b169fd17'
     'outscale/.github@v1.1.2':
         ref: 'v1.1.2'
         commit: 'sha1-dfa747ea77f97fdc5a0bf745e4933a8d68631f89'
@@ -166,7 +170,6 @@ dependencies:
         repo_id: 1008856089
         uses:
             - 'actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3'
-            - 'getplumber/plumber@a697e9c316b058d279861719c73b87093fb5a60f'
     'outscale/.github@v1.5.1':
         ref: 'v1.5.1'
         commit: 'sha1-cc76c3e03f3c7a83a09914b1ed65b7fea5605fb8'
