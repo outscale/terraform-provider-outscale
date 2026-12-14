@@ -36,4 +36,3 @@ jobs:
             region: us-east-2
             service: oapi
             providers: outscale_oapi,outscale_oos
-        secrets: inherit

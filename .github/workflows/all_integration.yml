@@ -22,7 +22,6 @@ jobs:
             region: us-east-2
             service: oapi
             providers: outscale_oapi
-        secrets: inherit
 
     oapi-integration-tests:
         uses: ./.github/workflows/reusable_integration_test.yml
@@ -31,7 +30,6 @@ jobs:
             region: eu-west-2
             service: oapi
             providers: outscale_oapi
-        secrets: inherit
 
     oks-integration-tests:
         uses: ./.github/workflows/reusable_integration_test.yml
@@ -40,7 +38,6 @@ jobs:
             region: eu-west-2
             service: oks
             providers: outscale_oks
-        secrets: inherit
 
     oos-integration-tests:
         uses: ./.github/workflows/reusable_integration_test.yml
@@ -49,4 +46,3 @@ jobs:
             region: eu-west-2
             service: oos
             providers: outscale_oos
-        secrets: inherit

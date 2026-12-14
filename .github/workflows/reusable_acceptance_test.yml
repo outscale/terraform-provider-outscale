@@ -38,7 +38,11 @@ jobs:
                 providers: ${{ inputs.providers }}
                 bypass_deletion_protection: true
                 exclude_resource_types: access_key
-            - uses: actions/checkout@v7.0.1
+
+            - name: Checkout
+              uses: actions/checkout@v7.0.1
+              with:
+                persist-credentials: false
             - name: Set up Go
               uses: actions/setup-go@v7.0.0
               with:
