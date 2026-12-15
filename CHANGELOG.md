@@ -38,6 +38,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ### 🌱 Others
 - (nothing yet)
 
+## [1.10.0] - 2026-12-15
+
+## What's Changed
+### ✨ Added
+* ✨ feat(action): add profile_explain by @ryohkhn in https://github.com/outscale/terraform-provider-outscale/pull/891
+### 📝 Documentation
+* 📝 docs(action): document profile_explain by @ryohkhn in https://github.com/outscale/terraform-provider-outscale/pull/892
+### 📦 Dependency updates
+* ⬆️ deps(gomod): update module github.com/aws/smithy-go to v1.28.13 by @Open-Source-Bot in https://github.com/outscale/terraform-provider-outscale/pull/882
+* ⬆️ deps(gomod): update module github.com/outscale/osc-sdk-go/v3 to v3.0.0 by @ryohkhn in https://github.com/outscale/terraform-provider-outscale/pull/896
+
 ## [1.9.0] - 2026-11-25
 
 ### ✨ Added
