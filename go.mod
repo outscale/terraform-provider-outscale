@@ -18,10 +18,10 @@ require (
 	github.com/hashicorp/terraform-plugin-sdk/v2 v2.41.1
 	github.com/hashicorp/terraform-plugin-testing v1.16.0
 	github.com/outscale/goutils/sdk v0.0.13
-	github.com/outscale/osc-sdk-go/services/oks/v3 v3.0.0-rc.8
-	github.com/outscale/osc-sdk-go/services/oos/v3 v3.0.0-rc.8
-	github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0-rc.8
-	github.com/outscale/osc-sdk-go/v3 v3.0.0-rc.8
+	github.com/outscale/osc-sdk-go/services/oks/v3 v3.0.0
+	github.com/outscale/osc-sdk-go/services/oos/v3 v3.0.0
+	github.com/outscale/osc-sdk-go/services/osc/v3 v3.0.0
+	github.com/outscale/osc-sdk-go/v3 v3.0.0
 	github.com/samber/lo v1.53.0
 	github.com/spf13/cast v1.10.0
 	github.com/stretchr/testify v1.12.1
