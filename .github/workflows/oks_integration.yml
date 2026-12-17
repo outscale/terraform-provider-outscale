@@ -42,4 +42,3 @@ jobs:
             region: eu-west-2
             service: oks
             providers: outscale_oks
-        secrets: inherit
