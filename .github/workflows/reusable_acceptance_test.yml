@@ -32,7 +32,7 @@ jobs:
         steps:
             - name: 🔒🧹 Setup Vault & Frieza
               id: secrets
-              uses: outscale/.github/vault-frieza-clean@cc76c3e03f3c7a83a09914b1ed65b7fea5605fb8 # v1.5.1
+              uses: outscale/.github/vault-frieza-clean@b91220f78106379c55d823c50c99e491cbd693c9 # v1.5.3
               with:
                 vault_role: outscale-terraform-provider-outscale
                 providers: ${{ inputs.providers }}
