@@ -59,6 +59,7 @@ data "outscale_client_gateways" "outscale_client_gateways-3" {
     name   = "states"
     values = [outscale_client_gateway.outscale_client_gateway.state]
   }
+  depends_on = [outscale_client_gateway.outscale_client_gateway, outscale_client_gateway.outscale_client_gateway_2]
 }
 
 
@@ -71,4 +72,5 @@ data "outscale_client_gateways" "outscale_client_gateways-4" {
     name   = "states"
     values = [outscale_client_gateway.outscale_client_gateway.state]
   }
+  depends_on = [outscale_client_gateway.outscale_client_gateway, outscale_client_gateway.outscale_client_gateway_2]
 }
