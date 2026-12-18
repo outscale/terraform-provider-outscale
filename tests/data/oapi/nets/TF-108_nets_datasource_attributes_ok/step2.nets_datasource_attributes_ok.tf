@@ -32,12 +32,20 @@ data "outscale_nets" "outscale_nets_2" {
     name   = "tags"
     values = ["Name-net-2=outscale_net_resource2"]
   }
+  filter {
+    name   = "net_ids"
+    values = [outscale_net.outscale_net.net_id, outscale_net.outscale_net2.net_id]
+  }
 }
 
 data "outscale_nets" "outscale_nets_3" {
   filter {
     name   = "tag_keys"
     values = ["Name-net-2"]
+  }
+  filter {
+    name   = "net_ids"
+    values = [outscale_net.outscale_net.net_id, outscale_net.outscale_net2.net_id]
   }
 }
 
@@ -46,10 +54,18 @@ data "outscale_nets" "outscale_nets_4" {
     name   = "tag_values"
     values = ["outscale_net_resource2"]
   }
+  filter {
+    name   = "net_ids"
+    values = [outscale_net.outscale_net.net_id, outscale_net.outscale_net2.net_id]
+  }
 }
 data "outscale_nets" "outscale_nets_5" {
   filter {
     name   = "ip_ranges"
     values = ["10.2.0.0/17"]
+  }
+  filter {
+    name   = "net_ids"
+    values = [outscale_net.outscale_net.net_id, outscale_net.outscale_net2.net_id]
   }
 }

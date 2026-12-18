@@ -38,4 +38,5 @@ data "outscale_policies" "Mypolicies01" {
     name   = "path_prefix"
     values = [outscale_policy.policy-1.path, outscale_policy.policy-12.path]
   }
+  depends_on = [outscale_policy_version.policy11-version-02, outscale_user.user-1, outscale_user_group.group-1]
 }

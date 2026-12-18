@@ -1,17 +1,17 @@
 resource "outscale_server_certificate" "my_server_certificate3-1" {
-  name        = "Certificate-TF189-1"
+  name        = "certificate-${random_string.suffix[0].result}-1"
   body        = file("certs/certificate.pem")
   chain       = file("certs/certificate.pem")
   private_key = file("certs/certificate.key")
-  path        = "/terraform/test1/"
+  path        = "/terraform/${random_string.suffix[0].result}/test1/"
 }
 
 resource "outscale_server_certificate" "my_server_certificate3-2" {
-  name        = "Certificate-TF189-2"
+  name        = "certificate-${random_string.suffix[0].result}-2"
   body        = file("certs/certificate.pem")
   chain       = file("certs/certificate.pem")
   private_key = file("certs/certificate.key")
-  path        = "/terraform/test2/"
+  path        = "/terraform/${random_string.suffix[0].result}/test2/"
 }
 
 
