@@ -1,11 +1,14 @@
 # -*- coding:utf-8 -*-
 # pylint: disable=missing-docstring
 
+import functools
 import json
 import logging
 import os
 import shutil
 import subprocess
+
+import jsonpath_ng.parser
 
 # Generic Terraform-related ignore patterns
 IGNORE_PATHS = [
@@ -123,6 +126,12 @@ def validate_list_ref(path, json_ref, ids, service_config):
         )
 
 
+@functools.cache
+def compile_jsonpath(path):
+    # Paths are relative to a resource instance "attributes" object
+    return jsonpath_ng.parser.parse("$.{}".format(path))
+
+
 def validate_ref(path, parent, value, ids, service_config):
     ignore_end_elements = service_config.get("ignore_end_elements", [])
     ignore_type_elements = service_config.get("ignore_type_elements", {})
@@ -150,14 +159,15 @@ def validate_ref(path, parent, value, ids, service_config):
         ]
 
     if path_end == "type" and isinstance(value, str) and value in ignore_type_elements:
-        ignored_keys = ignore_type_elements[value]
+        ignored_paths = ignore_type_elements[value]
 
         if parent and "instances" in parent:
             for instance in parent["instances"]:
                 if "attributes" in instance:
-                    for ignored_key in ignored_keys:
-                        if ignored_key in instance["attributes"]:
-                            instance["attributes"][ignored_key] = NO_TEST_VALUE
+                    for ignored_path in ignored_paths:
+                        compile_jsonpath(ignored_path).update(
+                            instance["attributes"], NO_TEST_VALUE
+                        )
 
     if type(value) is dict:
         validate_dict_ref(path, value, ids, service_config)
