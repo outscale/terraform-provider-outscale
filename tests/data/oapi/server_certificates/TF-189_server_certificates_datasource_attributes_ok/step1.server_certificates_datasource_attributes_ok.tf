@@ -3,7 +3,7 @@ resource "outscale_server_certificate" "my_server_certificate3-1" {
   body        = file("certs/certificate.pem")
   chain       = file("certs/certificate.pem")
   private_key = file("certs/certificate.key")
-  path        = "/terraform/TF-189/test1/"
+  path        = "/terraform/TF189/test1/"
 }
 
 resource "outscale_server_certificate" "my_server_certificate3-2" {
@@ -11,7 +11,7 @@ resource "outscale_server_certificate" "my_server_certificate3-2" {
   body        = file("certs/certificate.pem")
   chain       = file("certs/certificate.pem")
   private_key = file("certs/certificate.key")
-  path        = "/terraform/TF-189/test2/"
+  path        = "/terraform/TF189/test2/"
 }
 
 
