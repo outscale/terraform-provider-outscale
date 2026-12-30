@@ -3,6 +3,9 @@ resource "outscale_oks_project" "project" {
   cidr                    = "10.50.0.0/18"
   region                  = "eu-west-2"
   disable_api_termination = false
+  net_specific = {
+    disable_lan_security_groups = true
+  }
   tags = {
     test = "TF-207"
   }

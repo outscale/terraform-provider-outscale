@@ -138,6 +138,7 @@
                         "disable_api_termination": false,
                         "id": "##id-1##",
                         "name": "########",
+                        "net_specific": null,
                         "quirks": null,
                         "region": "eu-west-2",
                         "request_id": "########",
