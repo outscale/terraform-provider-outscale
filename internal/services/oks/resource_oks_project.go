@@ -9,9 +9,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -22,6 +24,7 @@ import (
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/from"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/fwhelpers/to"
+	"github.com/outscale/terraform-provider-outscale/internal/framework/fwtypes"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/stateconf"
 	"github.com/outscale/terraform-provider-outscale/internal/framework/validators/validatorstring"
 )
@@ -44,6 +47,7 @@ type ProjectModel struct {
 	Description           types.String      `tfsdk:"description"`
 	DisableApiTermination types.Bool        `tfsdk:"disable_api_termination"`
 	Name                  types.String      `tfsdk:"name"`
+	NetSpecific           types.Object      `tfsdk:"net_specific"`
 	Region                types.String      `tfsdk:"region"`
 	Status                types.String      `tfsdk:"status"`
 	UpdatedAt             timetypes.RFC3339 `tfsdk:"updated_at"`
@@ -52,6 +56,14 @@ type ProjectModel struct {
 	RequestId             types.String      `tfsdk:"request_id"`
 	Timeouts              timeouts.Value    `tfsdk:"timeouts"`
 	OKSTagsModel
+}
+
+type projectNetSpecificModel struct {
+	DisableLanSecurityGroups types.Bool `tfsdk:"disable_lan_security_groups"`
+}
+
+func (projectNetSpecificModel) AttributeTypes() map[string]attr.Type {
+	return fwtypes.AttributeTypesAtPath(projectSchemaType, "net_specific")
 }
 
 type oksProjectResource struct {
@@ -85,8 +97,8 @@ func (r *oksProjectResource) Metadata(ctx context.Context, req resource.Metadata
 	resp.TypeName = req.ProviderTypeName + "_oks_project"
 }
 
-func (r *oksProjectResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	resp.Schema = schema.Schema{
+func projectSchema(ctx context.Context) schema.Schema {
+	return schema.Schema{
 		Blocks: map[string]schema.Block{
 			"timeouts": timeouts.Block(ctx, timeouts.Opts{
 				Create: true,
@@ -136,6 +148,17 @@ func (r *oksProjectResource) Schema(ctx context.Context, _ resource.SchemaReques
 					stringplanmodifier.RequiresReplace(),
 				},
 			},
+			"net_specific": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"disable_lan_security_groups": schema.BoolAttribute{
+						Optional: true,
+					},
+				},
+				PlanModifiers: []planmodifier.Object{
+					objectplanmodifier.RequiresReplace(),
+				},
+			},
 			"region": schema.StringAttribute{
 				Required: true,
 				PlanModifiers: []planmodifier.String{
@@ -167,6 +190,12 @@ func (r *oksProjectResource) Schema(ctx context.Context, _ resource.SchemaReques
 	}
 }
 
+var projectSchemaType = projectSchema(context.Background()).Type()
+
+func (r *oksProjectResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
+	resp.Schema = projectSchema(ctx)
+}
+
 func (r *oksProjectResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	var data ProjectModel
 	diags := req.Plan.Get(ctx, &data)
@@ -195,6 +224,16 @@ func (r *oksProjectResource) Create(ctx context.Context, req resource.CreateRequ
 		quirks, diags := to.Slice[string](ctx, data.Quirks)
 		resp.Diagnostics.Append(diags...)
 		input.Quirks = &quirks
+	}
+	if fwhelpers.IsSet(data.NetSpecific) {
+		model, d := to.Model[projectNetSpecificModel](ctx, data.NetSpecific)
+		resp.Diagnostics.Append(d...)
+
+		if fwhelpers.IsSet(model.DisableLanSecurityGroups) {
+			input.NetSpecific = &oks.NetSpecific{
+				DisableLanSecurityGroups: model.DisableLanSecurityGroups.ValueBool(),
+			}
+		}
 	}
 
 	tags, diags := expandOKSTags(ctx, data.OKSTagsModel)

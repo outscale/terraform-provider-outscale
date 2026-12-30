@@ -20,6 +20,9 @@
                         "disable_api_termination": false,
                         "id": "##id-0##",
                         "name": "########",
+                        "net_specific": {
+                            "disable_lan_security_groups": true
+                        },
                         "quirks": null,
                         "region": "eu-west-2",
                         "request_id": "########",
