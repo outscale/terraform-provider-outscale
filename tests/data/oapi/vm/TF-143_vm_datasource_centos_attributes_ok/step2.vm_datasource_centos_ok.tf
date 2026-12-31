@@ -33,6 +33,11 @@ data "outscale_vm" "outscale_vm_2" {
     name   = "tags"
     values = ["name-1=test-VM-tag"]
   }
+
+  filter {
+    name   = "vm_ids"
+    values = [outscale_vm.outscale_vm_centos.vm_id]
+  }
 }
 
 data "outscale_vm" "outscale_vm_3" {
@@ -45,6 +50,11 @@ data "outscale_vm" "outscale_vm_3" {
   filter {
     name   = "tag_values"
     values = ["test-VM-tag"]
+  }
+
+  filter {
+    name   = "vm_ids"
+    values = [outscale_vm.outscale_vm_centos.vm_id]
   }
 }
 

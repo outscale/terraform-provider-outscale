@@ -43,7 +43,7 @@ resource "outscale_load_balancer_listener_rule" "rule-1" {
 
   listener_rule {
     action             = "forward"
-    listener_rule_name = "listener-rule-11"
+    listener_rule_name = "listener-rule-${random_string.suffix[0].result}-11"
     host_name_pattern  = "*.abc.*.abc.*.com"
     priority           = 10
   }
@@ -58,7 +58,7 @@ resource "outscale_load_balancer_listener_rule" "rule-2" {
 
   listener_rule {
     action             = "forward"
-    listener_rule_name = "listener-rule-12"
+    listener_rule_name = "listener-rule-${random_string.suffix[0].result}-12"
     path_pattern       = "*.abc.-.abc.*.com"
     priority           = 1
   }
@@ -73,7 +73,7 @@ resource "outscale_load_balancer_listener_rule" "rule-3" {
 
   listener_rule {
     action             = "forward"
-    listener_rule_name = "listener-rule-13"
+    listener_rule_name = "listener-rule-${random_string.suffix[0].result}-13"
     path_pattern       = "*.abc.*.abc.*.com"
     host_name_pattern  = "*.abc.-.abc.*.com"
     priority           = 12

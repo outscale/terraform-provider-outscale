@@ -24,10 +24,10 @@
                                 "last_modification_date": "########",
                                 "orn": "########",
                                 "path": "/policy1/",
-                                "policy_default_version_id": "##id-1##",
+                                "policy_default_version_id": "##id-7##",
                                 "policy_id": "##id-2##",
                                 "policy_name": "########",
-                                "resources_count": 0
+                                "resources_count": 2
                             }
                         ]
                     },

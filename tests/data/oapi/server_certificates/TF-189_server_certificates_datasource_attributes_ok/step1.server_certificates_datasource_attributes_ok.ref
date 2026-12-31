@@ -21,17 +21,17 @@
                             {
                                 "expiration_date": "########",
                                 "id": "##id-1##",
-                                "name": "Certificate-TF189-2",
+                                "name": "########",
                                 "orn": "########",
-                                "path": "/terraform/test2/",
+                                "path": "########",
                                 "upload_date": "########"
                             },
                             {
                                 "expiration_date": "########",
                                 "id": "##id-2##",
-                                "name": "Certificate-TF189-1",
+                                "name": "########",
                                 "orn": "########",
-                                "path": "/terraform/test1/",
+                                "path": "########",
                                 "upload_date": "########"
                             }
                         ]
@@ -56,7 +56,7 @@
                         "id": "##id-2##",
                         "name": "########",
                         "orn": "########",
-                        "path": "/terraform/test1/",
+                        "path": "########",
                         "private_key": "########",
                         "request_id": "########",
                         "timeouts": null,
@@ -70,7 +70,10 @@
                             }
                         ]
                     ],
-                    "identity_schema_version": 0
+                    "identity_schema_version": 0,
+                    "dependencies": [
+                        "random_string.suffix"
+                    ]
                 }
             ]
         },
@@ -89,7 +92,7 @@
                         "id": "##id-1##",
                         "name": "########",
                         "orn": "########",
-                        "path": "/terraform/test2/",
+                        "path": "########",
                         "private_key": "########",
                         "request_id": "########",
                         "timeouts": null,
@@ -103,7 +106,10 @@
                             }
                         ]
                     ],
-                    "identity_schema_version": 0
+                    "identity_schema_version": 0,
+                    "dependencies": [
+                        "random_string.suffix"
+                    ]
                 }
             ]
         }
